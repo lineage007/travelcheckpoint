@@ -177,3 +177,14 @@ describe('isPublicPath metadata names are matched whole', () => {
     expect(isPublicPath(p)).toBe(true);
   });
 });
+
+// Independent review: WHATWG URL parsing removes literal TAB/LF/CR characters.
+describe('unlock redirect origin regression', () => {
+  it.each(['\t', '\n', '\r'])('keeps redirects local with a control character in next (%j)', async (control) => {
+    process.env.TC_ACCESS_KEY = TEST_KEY;
+    const next = '/' + control + '/example.invalid';
+    const res = await unlockPOST(post({ key: TEST_KEY, next }, true));
+    expect(new URL(res.headers.get('location')!).origin).toBe('http://localhost:3000');
+    expect(res.headers.get('location')).toBe('http://localhost:3000/');
+  });
+});

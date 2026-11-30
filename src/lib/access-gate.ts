@@ -61,6 +61,8 @@ export function safeEqual(a: string, b: string): boolean {
 /** Same-origin relative path only; anything else becomes "/". */
 export function safeNext(raw: unknown): string {
   if (typeof raw !== 'string') return '/';
+  // URL parsing strips TAB/LF/CR, which could turn a relative path into //host.
+  if (['\t', '\n', '\r'].some((control) => raw.includes(control))) return '/';
   if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return '/';
   return raw;
 }
